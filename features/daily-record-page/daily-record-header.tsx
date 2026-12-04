@@ -44,7 +44,7 @@ export function DailyRecordHeader({
   return (
     <header>
       <div className="flex justify-between p-4">
-        <span className="font-bold">{team?.name ?? "???チーム"}</span>
+        <span className="font-bold">{team?.name ?? "チームなし"}</span>
         <UserNameWithMenu
           name={userProfile?.name ?? "???"}
           isAdmin={userProfile?.isAdmin ?? false}

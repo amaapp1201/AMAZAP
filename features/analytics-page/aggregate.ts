@@ -30,7 +30,10 @@ export function listEntities(data: AnalyticsData, unit: Unit): Entity[] {
   return data.users.map((user) => ({
     key: user.id,
     name: user.name,
-    note: user.teamId ? teamNames.get(user.teamId) : undefined,
+    // 対象チームのメンバーはチーム名。対象チーム以外から個別に参加している人は「個別参加」
+    note:
+      (user.teamId ? teamNames.get(user.teamId) : undefined) ??
+      (user.isIndividual ? "個別参加" : undefined),
     period: user.period
       ? `${formatDay(user.period.startDate)}〜${formatDay(user.period.endDate)}`
       : undefined,

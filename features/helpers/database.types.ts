@@ -350,6 +350,32 @@ export type Database = {
           },
         ]
       }
+      event_participants: {
+        Row: {
+          created_at: string
+          event_id: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_id: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_participants_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       event_teams: {
         Row: {
           created_at: string
@@ -558,7 +584,7 @@ export type Database = {
           id: number
           last_action_point_cumulative: number
           last_step_cumulative: number
-          snapshot_team_id: number
+          snapshot_team_id: number | null
           today_action_point_summary: number
           today_step_summary: number
           user_id: string
@@ -569,7 +595,7 @@ export type Database = {
           id?: number
           last_action_point_cumulative?: number
           last_step_cumulative?: number
-          snapshot_team_id: number
+          snapshot_team_id?: number | null
           today_action_point_summary?: number
           today_step_summary?: number
           user_id: string
@@ -580,7 +606,7 @@ export type Database = {
           id?: number
           last_action_point_cumulative?: number
           last_step_cumulative?: number
-          snapshot_team_id?: number
+          snapshot_team_id?: number | null
           today_action_point_summary?: number
           today_step_summary?: number
           user_id?: string
@@ -719,7 +745,7 @@ export type Database = {
         Returns: {
           user_id: number
           user_name: string
-          team_name: string
+          team_name: string | null
           total_action_point: number
           total_step: number
         }[]

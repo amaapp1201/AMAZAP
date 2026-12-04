@@ -31,7 +31,8 @@ export default async function Page({
 
   const users = (usersReport ?? []).map((user) => ({
     id: user.user_id,
-    name: `${user.user_name}(${user.team_name})`,
+    // 個別参加でチームに所属していないユーザーは、チーム名がない
+    name: `${user.user_name}(${user.team_name ?? "個別参加"})`,
     points: user.total_action_point + Math.floor(user.total_step / 1000),
     steps: user.total_step,
   }));

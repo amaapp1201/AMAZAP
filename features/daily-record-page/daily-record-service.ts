@@ -17,7 +17,8 @@ export async function getTodayRecord({
   eventId: number;
   userId: string;
   isoCurrentDate: string;
-  snapshot_team_id: number;
+  // チームに所属していない個別参加のユーザーは null
+  snapshot_team_id: number | null;
   // false のときは、その日の記録が無くても新しく作らない（本人の入力期間の外を表示するとき）
   allowCreate?: boolean;
 }): Promise<{
