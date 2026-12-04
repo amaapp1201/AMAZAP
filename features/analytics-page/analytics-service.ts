@@ -155,16 +155,31 @@ export async function getAnalyticsData(
       },
     ])
   );
+  // 個別参加のユーザー。まだ記録がなくても一覧に出す
+  const { data: participants, error: participantsError } = await supabase
+    .from("event_participants")
+    .select("user_id")
+    .eq("event_id", eventId);
+
+  if (participantsError) {
+    console.error("query error event_participants", participantsError);
+    throw participantsError;
+  }
+
+  const individualIds = new Set(participants.map((row) => row.user_id));
+
   const missingUserIds = [
     ...new Set(
-      records.map((record) => record.userId).filter((id) => !users.has(id))
+      [...records.map((record) => record.userId), ...individualIds].filter(
+        (id) => !users.has(id)
+      )
     ),
   ];
   if (missingUserIds.length > 0) {
     const nextAuth = await createAdminClient({ schema: "next_auth" });
     const { data, error } = await nextAuth
       .from("users")
-      .select("id, name")
+      .select("id, name, team_id")
       .in("id", missingUserIds);
 
     if (error) {
@@ -174,7 +189,8 @@ export async function getAnalyticsData(
 
     for (const user of data) {
       const teamId =
-        records.find((record) => record.userId === user.id)?.teamId ?? null;
+        records.find((record) => record.userId === user.id)?.teamId ??
+        user.team_id;
       users.set(user.id, { id: user.id, name: user.name, teamId });
     }
   }
@@ -230,7 +246,11 @@ export async function getAnalyticsData(
       }))
       .sort((a, b) => a.id - b.id),
     users: [...users.values()]
-      .map((user) => ({ ...user, period: periodByUser.get(user.id) ?? null }))
+      .map((user) => ({
+        ...user,
+        isIndividual: individualIds.has(user.id),
+        period: periodByUser.get(user.id) ?? null,
+      }))
       .sort((a, b) => a.name.localeCompare(b.name, "ja")),
     categories: event.event_categories
       .map((category) => ({

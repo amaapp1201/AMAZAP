@@ -2,7 +2,10 @@ import { DailyRecordHeader } from "@/features/daily-record-page/daily-record-hea
 import { DailyRecordHome } from "@/features/daily-record-page/daily-record-home";
 import { EventSwitcher } from "@/features/daily-record-page/event-switcher";
 import { getCurrentEvents } from "@/features/event-page/event-service";
-import { getMyEventPeriod } from "@/features/event-page/event-period-service";
+import {
+  getMyEventPeriod,
+  getMyIndividualEventIds,
+} from "@/features/event-page/event-period-service";
 import {
   getTodayRecord,
   updateDailyRecord,
@@ -31,13 +34,16 @@ export default async function Page({
   const teamId = session.user.teamId;
   const team = teamId ? await getTeam({ teamId }) : null;
 
-  // 進行中のイベントのうち、自分のチームが参加しているもの
+  // 進行中のイベントのうち、自分が参加しているもの。
+  // 所属チームが対象チームになっているか、個別参加に登録されていれば参加している
   const currentEvents = await getCurrentEvents();
-  const myEvents = teamId
-    ? currentEvents.filter((event) =>
-        event.event_teams.some((eventTeam) => eventTeam.team_id === teamId)
-      )
-    : [];
+  const individualEventIds = await getMyIndividualEventIds(session.user.id);
+  const myEvents = currentEvents.filter(
+    (event) =>
+      individualEventIds.includes(event.id) ||
+      (!!teamId &&
+        event.event_teams.some((eventTeam) => eventTeam.team_id === teamId))
+  );
 
   // ?event= で指定されたものを表示する。指定がない、または参加していないイベントなら先頭のもの
   const currentEvent =
@@ -84,16 +90,14 @@ export default async function Page({
     ></DailyRecordHeader>
   );
 
-  if (!currentEvent || !teamId) {
+  if (!currentEvent) {
     return (
       <>
         {header}
         <div className="p-4">
-          {!teamId
-            ? "チームに所属していません。チーム登録をしてください。"
-            : currentEvents.length === 0
+          {currentEvents.length === 0
             ? "現在開催中のイベントはありません。"
-            : "所属チームが参加している開催中のイベントはありません。"}
+            : "参加している開催中のイベントはありません。"}
         </div>
       </>
     );
@@ -106,7 +110,8 @@ export default async function Page({
     userId: session.user.id,
     eventId: currentEvent.id,
     isoCurrentDate: isoCurrentDate,
-    snapshot_team_id: teamId,
+    // チームに所属していない個別参加のユーザーは、チームなしで記録する
+    snapshot_team_id: teamId ?? null,
     // 本人の入力期間の外の日は、表示するだけで空の記録を作らない
     allowCreate:
       !myPeriod ||

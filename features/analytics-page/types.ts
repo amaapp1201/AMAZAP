@@ -11,6 +11,8 @@ export type AnalyticsData = {
     id: string;
     name: string;
     teamId: number | null;
+    // チーム単位ではなく、個別参加で登録されているユーザー
+    isIndividual: boolean;
     // ユーザーごとの入力期間（yyyy-MM-dd）。設定がなければ null（開催期間中ずっと）
     period: { startDate: string; endDate: string } | null;
   }[];
@@ -19,7 +21,8 @@ export type AnalyticsData = {
   // ユーザーの 1 日分の記録
   records: {
     userId: string;
-    teamId: number;
+    // 記録したときの所属チーム。チームなしの個別参加は null
+    teamId: number | null;
     day: string;
     steps: number;
     actionPoints: number;
