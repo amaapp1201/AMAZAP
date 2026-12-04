@@ -19,7 +19,8 @@ import { Button } from "../ui/button";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 
 const LocalShcmea = z.object({
-  password: z.string().trim().min(8),
+  // 文字数の下限は設けない（空欄だけは不可）。ユーザーの新規作成時と同じ条件
+  password: z.string().trim().min(1),
 });
 export type LocalShcmeaType = z.infer<typeof LocalShcmea>;
 
