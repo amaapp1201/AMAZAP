@@ -1,6 +1,6 @@
 "use client";
 import { Pencil2Icon, PlusIcon } from "@radix-ui/react-icons";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { LocalShcmeaType, UserForm } from "./user-form";
@@ -31,17 +31,30 @@ export function EditUserModal({
     name: string;
     password?: string;
     isAdmin: boolean;
+    note?: string | null;
   }) => Promise<any>;
   user: {
     userId: string;
     name: string;
     teamId: number | null;
     isAdmin: boolean;
+    note?: string | null;
   };
 }) {
   const [isOpen, setIsOpen] = useState(false);
 
   const router = useRouter();
+
+  // フォームは existingUser が変わるたびに入力を初期化するので、同じ内容なら同じ値を渡す
+  const existingUser = useMemo(
+    () => ({
+      name: user.name,
+      teamId: user.teamId,
+      isAdmin: user.isAdmin,
+      note: user.note ?? "",
+    }),
+    [user.name, user.teamId, user.isAdmin, user.note]
+  );
 
   const onSubmit = useCallback((data: LocalShcmeaType) => {
     return updateUser({
@@ -74,7 +87,7 @@ export function EditUserModal({
           <DialogTitle>ユーザーを編集</DialogTitle>
         </DialogHeader>
         <UserForm
-          existingUser={user}
+          existingUser={existingUser}
           onDismiss={() => setIsOpen(false)}
           onSubmit={onSubmit}
           teams={teams}

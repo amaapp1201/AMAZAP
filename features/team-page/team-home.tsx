@@ -17,11 +17,16 @@ export function TeamHome({
   pageSize,
   isArchivedView = false,
 }: {
-  createNewTeam: (data: { name: string }) => Promise<void>;
-  updateTeam: (data: { teamId: number; name: string }) => Promise<any>;
+  createNewTeam: (data: { name: string; note?: string | null }) => Promise<void>;
+  updateTeam: (data: {
+    teamId: number;
+    name: string;
+    note?: string | null;
+  }) => Promise<any>;
   teams: {
     id: number;
     name: string;
+    note?: string | null;
   }[];
   currentPage: number;
   totalPages: number;

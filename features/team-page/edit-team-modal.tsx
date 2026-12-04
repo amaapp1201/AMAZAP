@@ -1,6 +1,6 @@
 "use client";
 import { Pencil2Icon } from "@radix-ui/react-icons";
-import { useCallback, useState } from "react";
+import { useCallback, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "@/features/helpers/ja-zod";
 
@@ -18,6 +18,7 @@ import { TeamForm } from "./team-form";
 
 const LocalShcmea = z.object({
   name: z.string().trim().min(1),
+  note: z.string().trim().optional(),
 });
 type LocalShcmeaType = z.infer<typeof LocalShcmea>;
 
@@ -25,15 +26,26 @@ export function EditTeamModal({
   updateTeam,
   team,
 }: {
-  updateTeam: (data: { teamId: number; name: string }) => Promise<any>;
+  updateTeam: (data: {
+    teamId: number;
+    name: string;
+    note?: string | null;
+  }) => Promise<any>;
   team: {
     name: string;
     teamId: number;
+    note?: string | null;
   };
 }) {
   const [isOpen, setIsOpen] = useState(false);
 
   const router = useRouter();
+
+  // フォームは existingTeam が変わるたびに入力を初期化するので、同じ内容なら同じ値を渡す
+  const existingTeam = useMemo(
+    () => ({ name: team.name, note: team.note ?? "" }),
+    [team.name, team.note]
+  );
 
   const onSubmit = useCallback((data: LocalShcmeaType) => {
     return updateTeam({
@@ -68,7 +80,7 @@ export function EditTeamModal({
           onSubmit={onSubmit}
           onDismiss={() => setIsOpen(false)}
           Footer={DialogFooter}
-          existingTeam={team}
+          existingTeam={existingTeam}
           flow="edit"
         ></TeamForm>
       </DialogContent>

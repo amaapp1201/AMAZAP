@@ -20,6 +20,7 @@ import { TeamForm } from "./team-form";
 
 const LocalShcmea = z.object({
   name: z.string().trim().min(1),
+  note: z.string().trim().optional(),
 });
 type LocalShcmeaType = z.infer<typeof LocalShcmea>;
 

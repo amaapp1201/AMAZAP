@@ -31,6 +31,7 @@ export function NewUserModal({
     name: string;
     password: string;
     isAdmin: boolean;
+    note?: string | null;
   }) => Promise<{ failure: string } | void>;
 }) {
   const [isOpen, setIsOpen] = useState(false);
