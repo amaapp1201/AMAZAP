@@ -28,12 +28,14 @@ export function UserHome({
     is_admin: boolean | null;
     team_id: number | null;
     team_name: string | null;
+    user_note?: string | null;
   }[];
   updateUser: (data: {
     userId: string;
     teamId: number | null;
     name: string;
     isAdmin: boolean;
+    note?: string | null;
   }) => Promise<any>;
   updateUserPassword: (data: {
     userId: string;
@@ -48,6 +50,7 @@ export function UserHome({
     name: string;
     password: string;
     isAdmin: boolean;
+    note?: string | null;
   }) => Promise<{ failure: string } | void>;
   teams: {
     id: number;

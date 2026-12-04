@@ -15,6 +15,7 @@ import {
 } from "../ui/form";
 import { Select } from "../ui/select";
 import { Input } from "../ui/input";
+import { Textarea } from "../ui/textarea";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
@@ -29,6 +30,7 @@ const LocalShcmea = z.object({
   }, z.coerce.number({ message: "チームを選択してください" }).nullable().optional()),
   password: z.string().trim().min(1).optional(),
   isAdmin: z.boolean(),
+  note: z.string().trim().optional(),
 });
 export type LocalShcmeaType = z.infer<typeof LocalShcmea>;
 
@@ -58,6 +60,7 @@ export function UserForm({
     defaultValues: {
       teamId: (teamId ? teamId : "NO_TEAM") as number,
       isAdmin: false,
+      note: "",
     },
   });
 
@@ -140,6 +143,23 @@ export function UserForm({
                     </option>
                   ))}
                 </Select>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        ></FormField>
+        <FormField
+          control={form.control}
+          name="note"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>備考（管理者だけが見られます）</FormLabel>
+              <FormControl>
+                <Textarea
+                  {...field}
+                  value={field.value ?? ""}
+                  placeholder="部署、連絡事項など"
+                ></Textarea>
               </FormControl>
               <FormMessage />
             </FormItem>

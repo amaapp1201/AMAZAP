@@ -87,18 +87,91 @@ export async function getTeams({
   };
 }
 
-export async function createTeam(data: { name: string }) {
+// チームの備考を保存する。空欄なら備考を消す。
+// 備考は管理者だけが読めるよう、一般ユーザーから見えない場所に保存している
+async function saveTeamNote(teamId: number, note?: string | null) {
+  const supabase = await createAdminClient({ schema: "next_auth" });
+  const trimmed = note?.trim() ?? "";
+
+  if (trimmed === "") {
+    const { error } = await supabase
+      .from("team_notes")
+      .delete()
+      .eq("team_id", teamId);
+
+    if (error) {
+      console.error("delete error team_notes", error);
+      throw error;
+    }
+    return;
+  }
+
+  const { error } = await supabase
+    .from("team_notes")
+    .upsert(
+      { team_id: teamId, note: trimmed, updated_at: new Date().toISOString() },
+      { onConflict: "team_id" }
+    );
+
+  if (error) {
+    console.error("upsert error team_notes", error);
+    throw error;
+  }
+}
+
+// チームの備考を返す（チーム id → 備考）
+export async function getTeamNotes(
+  teamIds: number[]
+): Promise<Record<number, string>> {
+  await requireAdmin();
+
+  if (teamIds.length === 0) {
+    return {};
+  }
+
+  const supabase = await createAdminClient({ schema: "next_auth" });
+
+  const { data, error } = await supabase
+    .from("team_notes")
+    .select("team_id, note")
+    .in("team_id", teamIds);
+
+  if (error) {
+    console.error("query error team_notes", error);
+    throw error;
+  }
+
+  return Object.fromEntries(
+    data.map((row) => [row.team_id, row.note] as const)
+  );
+}
+
+export async function createTeam(data: { name: string; note?: string | null }) {
+  await requireAdmin();
+
   const supabase = await createClient();
 
-  const { error } = await supabase.from("teams").insert([data]);
+  const { data: team, error } = await supabase
+    .from("teams")
+    .insert([{ name: data.name }])
+    .select("id")
+    .single();
 
   if (error) {
     console.error("create error", error);
     throw error;
   }
+
+  await saveTeamNote(team.id, data.note);
 }
 
-export async function updateTeam(data: { teamId: number; name: string }) {
+export async function updateTeam(data: {
+  teamId: number;
+  name: string;
+  note?: string | null;
+}) {
+  await requireAdmin();
+
   const supabase = await createClient();
 
   const { error } = await supabase
@@ -114,6 +187,8 @@ export async function updateTeam(data: { teamId: number; name: string }) {
     console.error("update error", error);
     throw error;
   }
+
+  await saveTeamNote(data.teamId, data.note);
 }
 
 // 計画中のイベントの id を返す（公開前なので、対象チームなどを外しても記録に影響しない）

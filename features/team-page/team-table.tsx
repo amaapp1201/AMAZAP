@@ -28,6 +28,7 @@ import {
   TrashIcon,
 } from "lucide-react";
 import { ConfirmActionButton } from "../ui/confirm-action-button";
+import { NoteCell } from "../ui/note-cell";
 // アーカイブ・復元・削除は、この表でしか使わないのでサーバーの処理を直接呼ぶ
 import { archiveTeam, deleteTeam, restoreTeam } from "./team-service";
 
@@ -35,6 +36,8 @@ import { archiveTeam, deleteTeam, restoreTeam } from "./team-service";
 type Team = {
   id: number;
   name: string;
+  // 備考。管理者だけが読める
+  note?: string | null;
 };
 
 export function TeamTable({
@@ -42,13 +45,14 @@ export function TeamTable({
   teams,
   isArchivedView = false,
 }: {
-  updateTeam: (data: { teamId: number; name: string }) => Promise<any>;
+  updateTeam: (data: {
+    teamId: number;
+    name: string;
+    note?: string | null;
+  }) => Promise<any>;
   // true のときはアーカイブ中のチームの一覧として表示する
   isArchivedView?: boolean;
-  teams: {
-    id: number;
-    name: string;
-  }[];
+  teams: Team[];
 }) {
   const [sorting, setSorting] = useState<SortingState>([]);
 
@@ -69,6 +73,11 @@ export function TeamTable({
           </Button>
         );
       },
+    },
+    {
+      accessorKey: "note",
+      header: "備考",
+      cell: ({ row }) => <NoteCell note={row.original.note}></NoteCell>,
     },
     {
       id: "actions",
@@ -92,6 +101,7 @@ export function TeamTable({
                 team={{
                   name: row.original.name,
                   teamId: row.original.id,
+                  note: row.original.note,
                 }}
               ></EditTeamModal>
               <TeamMemberModal teamId={row.original.id}></TeamMemberModal>

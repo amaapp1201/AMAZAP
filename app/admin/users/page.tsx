@@ -4,6 +4,7 @@ import { UserHome } from "@/features/user-page/user-home";
 import {
   createUser,
   deleteUser,
+  getUserNotes,
   getUserRecordCount,
   getUsers,
   updateUser,
@@ -42,12 +43,21 @@ export default async function Page({
 
   const session = await auth();
 
+  // 備考は管理者だけが読める場所にあるので、一覧とは別に読んで合わせる
+  const notes = await getUserNotes(
+    users.map((user) => user.user_id).filter((id): id is string => !!id)
+  );
+  const usersWithNotes = users.map((user) => ({
+    ...user,
+    user_note: user.user_id ? notes[user.user_id] ?? null : null,
+  }));
+
   const totalPages = Math.ceil(count / pageSize);
   return (
     <UserHome
       currentPage={currentPage}
       totalPages={totalPages}
-      users={users}
+      users={usersWithNotes}
       searchTerm={decodedSearchTerm}
       updateUser={updateUser}
       updateUserPassword={updateUserPassword}

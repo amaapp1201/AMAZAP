@@ -1,6 +1,7 @@
 import { TeamHome } from "@/features/team-page/team-home";
 import {
   createTeam,
+  getTeamNotes,
   getTeams,
   updateTeam,
 } from "@/features/team-page/team-service";
@@ -31,6 +32,13 @@ export default async function Page({
     archived: isArchivedView,
   });
 
+  // 備考は管理者だけが読める場所にあるので、一覧とは別に読んで合わせる
+  const notes = await getTeamNotes(teams.map((team) => team.id));
+  const teamsWithNotes = teams.map((team) => ({
+    ...team,
+    note: notes[team.id] ?? null,
+  }));
+
   const totalPages = Math.ceil(count / pageSize);
   return (
     <TeamHome
@@ -39,7 +47,7 @@ export default async function Page({
       searchTerm={decodedSearchTerm}
       createNewTeam={createTeam}
       updateTeam={updateTeam}
-      teams={teams}
+      teams={teamsWithNotes}
       totalCount={totalPages}
       pageSize={pageSize}
       total={count}

@@ -11,11 +11,13 @@ export async function createUser({
   teamId,
   password,
   isAdmin,
+  note,
 }: {
   name: string;
   teamId: number | null;
   password: string;
   isAdmin: boolean;
+  note?: string | null;
 }) {
   await requireAdmin();
 
@@ -52,6 +54,7 @@ export async function createUser({
     team_id: teamId,
     name,
     is_admin: isAdmin,
+    note: note?.trim() || null,
   });
 
   if (error) {
@@ -234,6 +237,7 @@ export async function updateUser(data: {
   name: string;
   teamId?: number | null;
   isAdmin: boolean;
+  note?: string | null;
 }) {
   await requireAdmin();
 
@@ -247,6 +251,8 @@ export async function updateUser(data: {
       name: data.name,
       team_id: data.teamId,
       is_admin: data.isAdmin,
+      // 空欄で保存したら備考を消す
+      note: data.note?.trim() || null,
     })
     .match({ id: data.userId });
 
@@ -416,4 +422,33 @@ export async function restoreUser(
     console.error("restore error users", error);
     throw error;
   }
+}
+
+// ユーザーの備考を返す（ユーザー id → 備考）。
+// 備考は管理者だけが読めるよう、一般ユーザーから見えない場所に保存している
+export async function getUserNotes(
+  userIds: string[]
+): Promise<Record<string, string>> {
+  await requireAdmin();
+
+  if (userIds.length === 0) {
+    return {};
+  }
+
+  const supabase = await createAdminClient({ schema: "next_auth" });
+
+  const { data, error } = await supabase
+    .from("users")
+    .select("id, note")
+    .in("id", userIds)
+    .not("note", "is", null);
+
+  if (error) {
+    console.error("query error user notes", error);
+    throw error;
+  }
+
+  return Object.fromEntries(
+    data.map((user) => [user.id, user.note ?? ""] as const)
+  );
 }

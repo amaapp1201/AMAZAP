@@ -22,6 +22,7 @@ import { EditUserPasswordModal } from "./edit-user-password-modal";
 import { DeleteUserModal } from "./delete-user-modal";
 import { ArchiveIcon, ArchiveRestoreIcon } from "lucide-react";
 import { ConfirmActionButton } from "../ui/confirm-action-button";
+import { NoteCell } from "../ui/note-cell";
 // アーカイブと復元は、この表でしか使わないのでサーバーの処理を直接呼ぶ
 import { archiveUser, restoreUser } from "./user-service";
 import { useState } from "react";
@@ -35,6 +36,8 @@ type User = {
   is_admin: boolean | null;
   team_id: number | null;
   team_name: string | null;
+  // 備考。管理者だけが読める
+  user_note?: string | null;
 };
 
 export function UserTable({
@@ -54,6 +57,7 @@ export function UserTable({
     name: string;
     password?: string;
     isAdmin: boolean;
+    note?: string | null;
   }) => Promise<any>;
   updateUserPassword: (data: {
     userId: string;
@@ -126,6 +130,11 @@ export function UserTable({
       ),
     },
     {
+      accessorKey: "user_note",
+      header: "備考",
+      cell: ({ row }) => <NoteCell note={row.original.user_note}></NoteCell>,
+    },
+    {
       id: "actions",
       header: "操作",
       cell: ({ row }) => (
@@ -150,6 +159,7 @@ export function UserTable({
                   name: row.original.user_name ?? "",
                   teamId: row.original.team_id,
                   isAdmin: row.original.is_admin ?? false,
+                  note: row.original.user_note,
                 }}
               ></EditUserModal>
               <EditUserPasswordModal

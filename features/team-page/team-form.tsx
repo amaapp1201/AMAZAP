@@ -14,9 +14,11 @@ import {
   FormMessage,
 } from "../ui/form";
 import { Input } from "../ui/input";
+import { Textarea } from "../ui/textarea";
 
 const LocalShcmea = z.object({
   name: z.string().trim().min(1),
+  note: z.string().trim().optional(),
 });
 export type LocalShcmeaType = z.infer<typeof LocalShcmea>;
 
@@ -35,6 +37,10 @@ export function TeamForm({
 }) {
   const form = useForm<LocalShcmeaType>({
     resolver: zodResolver(LocalShcmea),
+    defaultValues: {
+      name: "",
+      note: "",
+    },
   });
 
   useEffect(() => {
@@ -57,6 +63,23 @@ export function TeamForm({
               <FormLabel>チーム名</FormLabel>
               <FormControl>
                 <Input {...field} placeholder="元気100倍チーム"></Input>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        ></FormField>
+        <FormField
+          control={form.control}
+          name="note"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>備考（管理者だけが見られます）</FormLabel>
+              <FormControl>
+                <Textarea
+                  {...field}
+                  value={field.value ?? ""}
+                  placeholder="所属部署、連絡事項など"
+                ></Textarea>
               </FormControl>
               <FormMessage />
             </FormItem>

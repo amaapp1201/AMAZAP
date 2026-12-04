@@ -97,8 +97,27 @@ export type Database = {
           },
         ]
       }
+      team_notes: {
+        Row: {
+          note: string
+          team_id: number
+          updated_at: string
+        }
+        Insert: {
+          note: string
+          team_id: number
+          updated_at?: string
+        }
+        Update: {
+          note?: string
+          team_id?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       users: {
         Row: {
+          note: string | null
           archived_at: string | null
           email: string | null
           emailVerified: string | null
@@ -110,6 +129,7 @@ export type Database = {
           team_id: number | null
         }
         Insert: {
+          note?: string | null
           archived_at?: string | null
           email?: string | null
           emailVerified?: string | null
@@ -121,6 +141,7 @@ export type Database = {
           team_id?: number | null
         }
         Update: {
+          note?: string | null
           archived_at?: string | null
           email?: string | null
           emailVerified?: string | null
