@@ -161,6 +161,28 @@ export async function getCurrentEvents(): Promise<PublishedEvent[]> {
   return currentEvents;
 }
 
+// 公開済み（進行中またはアーカイブ済み）のイベントを、公開時に固定した内容で返す。
+// 計画中のイベントや、存在しないイベントは null
+export async function getPublishedEvent(
+  eventId: number
+): Promise<PublishedEvent | null> {
+  const supabase = await createClient();
+
+  const { error, data: event } = await supabase
+    .from("events")
+    .select(PUBLISHED_EVENT_SQL)
+    .eq("id", eventId)
+    .in("status", ["active", "done"])
+    .maybeSingle();
+
+  if (error) {
+    console.error("query error event", error);
+    throw error;
+  }
+
+  return event;
+}
+
 export async function getPastEvents(
   eventIds?: number[]
 ): Promise<PublishedEvent[]> {

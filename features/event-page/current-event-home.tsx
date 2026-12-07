@@ -67,6 +67,8 @@ export function CurrentEventHome({
               name: team.name_snapshot ?? "名称不明",
             })),
           }}
+          // 進行中のイベントも、参加者の画面での見え方を確認できるようにする
+          isShowPreviewButton={true}
           isDefaultShowCategories={true}
           isDefaultShowTeams={true}
           isShowEditMenu={true}

@@ -1,5 +1,9 @@
 import { DailyRecordHome } from "@/features/daily-record-page/daily-record-home";
-import { getEvent } from "@/features/event-page/event-service";
+import {
+  getEvent,
+  getPublishedEvent,
+} from "@/features/event-page/event-service";
+import { notFound } from "next/navigation";
 import { isYesterdayInLocal } from "@/features/helpers/utils";
 import { auth } from "@/features/helpers/auth";
 import { getActionExclusions } from "@/features/action-page/action-exclusion-service";
@@ -16,12 +20,48 @@ export default async function Page({
   if (!session) {
     throw new Error("session is null");
   }
-  // 現在のイベント取得(アクション含む)
-  const currentEvent = await getEvent(eventId);
+  // プレビューは管理者のための確認画面なので、管理者以外には見せない
+  if (!session.user.isAdmin) {
+    notFound();
+  }
+
+  // 公開済みのイベントは、参加者が実際に見ている内容（公開時に固定したカテゴリとアクション）を表示する。
+  // 計画中のイベントは、いまのカテゴリとアクションを表示する
+  const publishedEvent = await getPublishedEvent(eventId);
+  const planningEvent = publishedEvent ? null : await getEvent(eventId);
+  const currentEvent = publishedEvent ?? planningEvent;
 
   if (!currentEvent) {
     return <div>該当するイベントが存在しませんでした</div>;
   }
+
+  const categories = publishedEvent
+    ? publishedEvent.event_categories.map((category) => ({
+        id: category.category_id,
+        name: category.name_snapshot ?? "名称不明",
+        orderId: category.order_id_snapshot ?? 0,
+        isSingleSelection: category.is_single_selection_snapshot,
+        actions: category.event_actions_snapshot.map((action) => ({
+          id: action.action_id,
+          name: action.name,
+          point: action.point,
+          orderId: action.order_id,
+        })),
+      }))
+    : (planningEvent?.event_categories ?? []).map((category) => ({
+        id: category.category_id,
+        name: category.action_categories?.name ?? "名称不明",
+        orderId: category.action_categories?.order_id ?? 0,
+        isSingleSelection:
+          category.action_categories?.is_single_selection ?? false,
+        actions:
+          category.action_categories?.actions.map((action) => ({
+            id: action.id,
+            name: action.name,
+            point: action.point,
+            orderId: action.order_id,
+          })) ?? [],
+      }));
 
   const isoActualCurrentDate = new Date().toISOString();
   const isoCurrentDate = new Date().toISOString();
@@ -49,24 +89,9 @@ export default async function Page({
         endAt: currentEvent.endAt,
         isTeamRankVisible: currentEvent.is_team_rank_visible,
         isUserRankVisible: currentEvent.is_user_rank_visible,
-        categories: currentEvent.event_categories.map((category) => ({
-          id: category.category_id,
-          name: category.action_categories?.name ?? "名称不明",
-          orderId: category.action_categories?.order_id ?? 0,
-          isSingleSelection:
-            category.action_categories?.is_single_selection ?? false,
-          actions:
-            category.action_categories?.actions.map((action) => ({
-              id: action.id,
-              name: action.name,
-              point: action.point,
-              orderId: action.order_id,
-            })) ?? [],
-        })),
-        teams: currentEvent.event_teams.map((team) => ({
-          id: team.team_id,
-          name: team.teams?.name ?? "名称不明",
-        })),
+        categories,
+        // プレビューでは使わない
+        teams: [],
       }}
       todayDailyRecord={todayDailyRecord}
       isoCurrentDate={isoCurrentDate}
