@@ -21,6 +21,43 @@ enableActionAtom.debugLabel = "enableActionAtom";
 export const actionsAtom = atom<Action[]>([]);
 actionsAtom.debugLabel = "actionsAtom";
 
+// 同時に選べないアクションの組み合わせ（[アクション id, アクション id]）
+export const exclusionPairsAtom = atom<[number, number][]>([]);
+exclusionPairsAtom.debugLabel = "exclusionPairsAtom";
+
+// あるアクションと同時に選べないアクションのうち、いまチェックされているものを返す
+function findActiveConflicts(
+  actionId: number,
+  actions: Action[],
+  pairs: [number, number][]
+): Action[] {
+  const partnerIds = pairs
+    .filter(([a, b]) => a === actionId || b === actionId)
+    .map(([a, b]) => (a === actionId ? b : a));
+  return actions.filter(
+    (action) => partnerIds.includes(action.id) && action.isActive
+  );
+}
+
+// そのアクションを今チェックできない理由になっているアクションの名前。
+// すでにチェック済みのアクションは、外せるようにするため対象にしない
+export const blockedByFamily = atomFamily(
+  (action_id: number) =>
+    atom((get) => {
+      const actions = get(actionsAtom);
+      const self = actions.find((a) => a.id === action_id);
+      if (!self || self.isActive) {
+        return [];
+      }
+      return findActiveConflicts(
+        action_id,
+        actions,
+        get(exclusionPairsAtom)
+      ).map((action) => action.name);
+    }),
+  (prev, next) => prev === next
+);
+
 export const actionAchievementFamily = atomFamily(
   (action_id: number) =>
     atom(
@@ -46,6 +83,17 @@ export const actionAchievementFamily = atomFamily(
         const actions = get(actionsAtom);
         const prevAction = actions.find((a) => a.id === action_id);
         const category_id = prevAction?.categoryId;
+
+        // 同時に選べないアクションがチェックされている間は、新しくチェックさせない
+        // （チェックを外す操作は通す）
+        if (
+          prevAction &&
+          !prevAction.isActive &&
+          findActiveConflicts(action_id, actions, get(exclusionPairsAtom))
+            .length > 0
+        ) {
+          return;
+        }
         const newArray = actions
           // onlyOneByCategoryがtrueの場合、同じカテゴリのアクションを非アクティブにする
           .map((action) =>

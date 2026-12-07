@@ -223,6 +223,24 @@ export async function updateDailyRecord({
     }
   }
 
+  // 同時に選べないアクションが両方チェックされた状態では保存させない。
+  // 画面側でも押せなくしているが、画面を通さない呼び出しに備えてここでも確認する
+  if (activeaction_ids.length > 1) {
+    const { data: exclusions, error: exclusionsError } = await supabase
+      .from("action_exclusions")
+      .select("action_id_a, action_id_b")
+      .in("action_id_a", activeaction_ids)
+      .in("action_id_b", activeaction_ids);
+
+    if (exclusionsError) {
+      throw exclusionsError;
+    }
+
+    if (exclusions.length > 0) {
+      throw new Error("同時に選べないアクションが含まれているため、保存できません");
+    }
+  }
+
   // daily record の update
   const { error: updateDailyRecordError } = await supabase
     .from("records")

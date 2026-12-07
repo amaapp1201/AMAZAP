@@ -7,6 +7,7 @@ export function Action({
   action,
   isCheckVisible = false,
   canActive = false,
+  blockedNote,
   onClick,
 }: {
   action: {
@@ -16,14 +17,18 @@ export function Action({
   };
   canActive?: boolean;
   isCheckVisible?: boolean;
+  // 押せない理由（同時に選べないアクションがチェックされている、など）。指定すると薄く表示して理由を添える
+  blockedNote?: string;
   onClick?: () => void;
 }) {
   return (
     <button
       className={cn(
         "flex items-start space-x-1 border w-full",
-        canActive ? "cursor-pointer hover:bg-slate-100" : "cursor-default"
+        canActive ? "cursor-pointer hover:bg-slate-100" : "cursor-default",
+        blockedNote && "opacity-50"
       )}
+      title={blockedNote}
       onClick={onClick}
       disabled={!canActive}
     >
@@ -31,7 +36,12 @@ export function Action({
         <span className="font-bold text-lg">{action.point}</span>
         <span className="font-bold">pt</span>
       </span>
-      <span className="min-h-[28px]">{action.name}</span>
+      <span className="min-h-[28px] text-left">
+        {action.name}
+        {blockedNote && (
+          <span className="block text-xs text-red-700">{blockedNote}</span>
+        )}
+      </span>
       <AnimatedCheckIcon isVisible={isCheckVisible}></AnimatedCheckIcon>
     </button>
   );
