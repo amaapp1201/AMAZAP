@@ -3,6 +3,7 @@ import { getEvent } from "@/features/event-page/event-service";
 import { isYesterdayInLocal } from "@/features/helpers/utils";
 import { auth } from "@/features/helpers/auth";
 import { getActionExclusions } from "@/features/action-page/action-exclusion-service";
+import { toStepPointRule } from "@/features/helpers/step-points";
 
 export default async function Page({
   params,
@@ -39,6 +40,7 @@ export default async function Page({
   return (
     <DailyRecordHome
       exclusions={await getActionExclusions()}
+      stepPointRule={toStepPointRule(currentEvent)}
       userId={session.user.id}
       currentEvent={{
         id: currentEvent.id,

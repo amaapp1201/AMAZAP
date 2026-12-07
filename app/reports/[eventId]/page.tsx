@@ -5,6 +5,10 @@ import {
   getUserReportByEventId,
 } from "@/features/report-page/report-service";
 import { auth } from "@/features/helpers/auth";
+import {
+  calcStepPoints,
+  toStepPointRule,
+} from "@/features/helpers/step-points";
 
 export default async function Page({
   params,
@@ -18,12 +22,22 @@ export default async function Page({
     throw new Error("session is null");
   }
 
+  const event = await getSimpleEvent(eventId);
+
+  if (!event) {
+    return <div>イベントが見つかりません</div>;
+  }
+
+  // 歩数のポイントは、このイベントの設定（何歩ごとに何ポイントか）で計算する
+  const stepPointRule = toStepPointRule(event);
+
   const teamsReport = await getTeamReportByEventId({ eventId: eventId });
 
   const teams = (teamsReport ?? []).map((team) => ({
     id: team.team_id,
     name: team.team_name,
-    points: team.total_action_point + Math.floor(team.total_step / 1000),
+    points:
+      team.total_action_point + calcStepPoints(team.total_step, stepPointRule),
     steps: team.total_step,
   }));
 
@@ -33,15 +47,10 @@ export default async function Page({
     id: user.user_id,
     // 個別参加でチームに所属していないユーザーは、チーム名がない
     name: `${user.user_name}(${user.team_name ?? "個別参加"})`,
-    points: user.total_action_point + Math.floor(user.total_step / 1000),
+    points:
+      user.total_action_point + calcStepPoints(user.total_step, stepPointRule),
     steps: user.total_step,
   }));
-
-  const event = await getSimpleEvent(eventId);
-
-  if (!event) {
-    return <div>イベントが見つかりません</div>;
-  }
 
   if (
     !session.user.isAdmin &&

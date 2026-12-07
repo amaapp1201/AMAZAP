@@ -4,6 +4,11 @@ import { atom } from "jotai";
 import { atomFamily } from "jotai/utils";
 import { atomEffect } from "jotai-effect";
 import { UpdateDailyRecordParams } from "./daily-record-service";
+import {
+  DEFAULT_STEP_POINT_RULE,
+  StepPointRule,
+  calcStepPoints,
+} from "../helpers/step-points";
 
 type Action = {
   id: number;
@@ -116,6 +121,10 @@ export const actionAchievementFamily = atomFamily(
   (prev, next) => prev === next
 );
 
+// このイベントの、歩数のポイントの決め方（何歩ごとに何ポイントか）
+export const stepPointRuleAtom = atom<StepPointRule>(DEFAULT_STEP_POINT_RULE);
+stepPointRuleAtom.debugLabel = "stepPointRuleAtom";
+
 // 今日の歩数
 export const todayStepsAtom = atom(0);
 todayStepsAtom.debugLabel = "todayStepsAtom";
@@ -159,16 +168,13 @@ function filterActiveActions(actions: Action[]): Action[] {
   return actions.filter((action) => action.isActive);
 }
 
-function calcStepPointSummry(todaySteps: number): number {
-  return Math.floor(todaySteps / 1000);
-}
 
 // 今日のポイント
 export const todayTotalPointAtom = atom((get) => {
   const actions = get(actionsAtom);
   const todaySteps = get(todayStepsAtom);
   const actionPointSummary = calcActionPointSummry(actions);
-  const stepPointSummary = calcStepPointSummry(todaySteps);
+  const stepPointSummary = calcStepPoints(todaySteps, get(stepPointRuleAtom));
   return actionPointSummary + stepPointSummary;
 });
 todayTotalPointAtom.debugLabel = "todayTotalPointAtom";
@@ -177,7 +183,10 @@ todayTotalPointAtom.debugLabel = "todayTotalPointAtom";
 export const lastTotalPointAtom = atom((get) => {
   const lastComulativeActionPoint = get(lastActionPointComulativeAtom);
   const lastComulativeSteps = get(lastStepsComulativeAtom);
-  const stepPoints = Math.floor(lastComulativeSteps / 1000);
+  const stepPoints = calcStepPoints(
+    lastComulativeSteps,
+    get(stepPointRuleAtom)
+  );
   return lastComulativeActionPoint + stepPoints;
 });
 lastTotalPointAtom.debugLabel = "lastTotalPointAtom";
