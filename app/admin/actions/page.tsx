@@ -5,6 +5,7 @@ import {
   updateActionOrders,
   getActions,
 } from "@/features/action-page/action-service";
+import { getActionExclusions } from "@/features/action-page/action-exclusion-service";
 import {
   updateCategory,
   updateCategoryOrders,
@@ -18,6 +19,7 @@ export default async function Page() {
 
   const actions = await getActions();
   const archivedActions = await getActions({ archived: true });
+  const exclusions = await getActionExclusions();
 
   // アーカイブ中のカテゴリに入っているアクションは、カテゴリごと隠す
   const activeCategoryIds = new Set(categories.map((category) => category.id));
@@ -37,6 +39,7 @@ export default async function Page() {
       actions={actions.filter((action) =>
         activeCategoryIds.has(action.category_id)
       )}
+      exclusions={exclusions}
       archivedCategories={archivedCategories}
       archivedActions={archivedActions.map((action) => ({
         id: action.id,

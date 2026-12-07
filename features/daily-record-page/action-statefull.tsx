@@ -2,6 +2,7 @@
 import { useAtom, useAtomValue } from "jotai";
 import {
   actionAchievementFamily,
+  blockedByFamily,
   enableActionAtom,
 } from "./daily-record-state";
 import { Action } from "../ui/action";
@@ -21,6 +22,9 @@ export function ActionStatefull({
     actionAchievementFamily(action.id)
   );
 
+  // 同時に選べないアクションがチェックされていると、このアクションは押せない
+  const blockedBy = useAtomValue(blockedByFamily(action.id));
+
   return (
     <Action
       action={action}
@@ -31,7 +35,12 @@ export function ActionStatefull({
         }))
       }
       isCheckVisible={actionAchievement.isActive}
-      canActive={canAction}
+      canActive={canAction && blockedBy.length === 0}
+      blockedNote={
+        canAction && blockedBy.length > 0
+          ? `「${blockedBy.join("」「")}」と同時には選べません`
+          : undefined
+      }
     />
   );
 }

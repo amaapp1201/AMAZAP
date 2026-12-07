@@ -14,6 +14,7 @@ import {
   todayStepsAtom,
   recordIdAtom,
   enableActionAtom,
+  exclusionPairsAtom,
   eventIdAtom,
   userIdAtom,
   isYesterdayAtom,
@@ -37,7 +38,10 @@ export function DailyRecordHome({
   isoActualCurrentDate,
   preview = false,
   updateDailyRecord,
+  exclusions = [],
 }: {
+  // 同時に選べないアクションの組み合わせ
+  exclusions?: [number, number][];
   userId: string;
   currentEvent: {
     id: number;
@@ -97,6 +101,7 @@ export function DailyRecordHome({
   myStore.set(eventIdAtom, currentEvent.id);
   myStore.set(userIdAtom, userId);
   myStore.set(actionsAtom, actions);
+  myStore.set(exclusionPairsAtom, exclusions);
   myStore.set(todayStepsAtom, todayDailyRecord.today_step_summary);
   myStore.set(
     lastActionPointComulativeAtom,

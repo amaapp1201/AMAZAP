@@ -30,13 +30,17 @@ const CATEGORY_DELETE_DESCRIPTION =
 export function ActionMenu({
   action,
   children,
+  extra,
 }: {
   action: { id: number; name: string };
   children: ReactNode;
+  // 編集ボタンの下に追加で並べるもの（同時に選べないアクションの設定など）
+  extra?: ReactNode;
 }) {
   return (
     <div className="flex flex-col space-y-1">
       {children}
+      {extra}
       <ConfirmActionButton
         label="アーカイブ"
         icon={<ArchiveIcon className="h-4 w-4 mr-1" />}

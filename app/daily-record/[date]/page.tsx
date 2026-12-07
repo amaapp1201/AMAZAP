@@ -12,6 +12,7 @@ import {
 } from "@/features/daily-record-page/daily-record-service";
 import { auth } from "@/features/helpers/auth";
 import { getTeam } from "@/features/team-page/team-service";
+import { getActionExclusions } from "@/features/action-page/action-exclusion-service";
 import { isWihtinEventRange } from "@/features/daily-record-page/get-recordable-range";
 
 export default async function Page({
@@ -118,6 +119,9 @@ export default async function Page({
       isWihtinEventRange(recordableRange, isoCurrentDate, "Asia/Tokyo"),
   });
 
+  // 同時に選べないアクションの組み合わせ
+  const exclusions = await getActionExclusions();
+
   return (
     <>
       {header}
@@ -136,6 +140,7 @@ export default async function Page({
       <DailyRecordHome
         // イベントを切り替えたときに、入力中の状態を持ち越さない
         key={currentEvent.id}
+        exclusions={exclusions}
         userId={session.user.id}
         currentEvent={{
           id: currentEvent.id,

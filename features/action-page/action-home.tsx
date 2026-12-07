@@ -18,6 +18,8 @@ import {
 } from "../ui/kanban/kanban-context";
 import { toast } from "sonner";
 import { ActionMenu, ArchiveListModal, CategoryMenu } from "./action-archive";
+import { ActionExclusionDialog, partnersOf } from "./action-exclusion-dialog";
+import { ActionExclusionPair } from "./action-exclusion-service";
 
 export function ActionHome({
   categories,
@@ -30,7 +32,10 @@ export function ActionHome({
   createNewCategory,
   archivedCategories,
   archivedActions,
+  exclusions,
 }: {
+  // 同時に選べないアクションの組み合わせ
+  exclusions: ActionExclusionPair[];
   categories: {
     id: number;
     name: string;
@@ -91,16 +96,31 @@ export function ActionHome({
         id: action.id as UniqueIdentifier,
         columnId: action.category_id as UniqueIdentifier,
         content: (
-          <Action
-            action={{
-              id: action.id,
-              name: action.name,
-              point: action.point,
-            }}
-          ></Action>
+          <div>
+            <Action
+              action={{
+                id: action.id,
+                name: action.name,
+                point: action.point,
+              }}
+            ></Action>
+            {/* 同時に選べないアクションが設定されていれば、相手の名前を出す */}
+            {partnersOf(action.id, exclusions).length > 0 && (
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                同時に選べない:{" "}
+                {partnersOf(action.id, exclusions)
+                  .map(
+                    (id) =>
+                      actions.find((other) => other.id === id)?.name ??
+                      "（アーカイブ中のアクション）"
+                  )
+                  .join("、")}
+              </p>
+            )}
+          </div>
         ),
       })),
-    [actions]
+    [actions, exclusions]
   );
 
   const onUpdateColumns = async (
@@ -162,7 +182,17 @@ export function ActionHome({
               return null;
             }
             return (
-              <ActionMenu action={action}>
+              <ActionMenu
+                action={action}
+                extra={
+                  <ActionExclusionDialog
+                    action={action}
+                    categories={categories}
+                    actions={actions}
+                    exclusions={exclusions}
+                  ></ActionExclusionDialog>
+                }
+              >
                 <EditActionModal
                   categories={categories}
                   category_id={renderProps.columnId as number}

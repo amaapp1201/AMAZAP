@@ -218,6 +218,24 @@ export type Database = {
         }
         Relationships: []
       }
+      action_exclusions: {
+        Row: {
+          action_id_a: number
+          action_id_b: number
+          created_at: string
+        }
+        Insert: {
+          action_id_a: number
+          action_id_b: number
+          created_at?: string
+        }
+        Update: {
+          action_id_a?: number
+          action_id_b?: number
+          created_at?: string
+        }
+        Relationships: []
+      }
       actions: {
         Row: {
           archived_at: string | null
