@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { UserNameWithMenu } from "./user-name-with-menu";
 import { RankButton } from "../event-page/rank-button";
 import { formatToJst, nextDay } from "../helpers/utils";
@@ -45,10 +46,18 @@ export function DailyRecordHeader({
     <header>
       <div className="flex justify-between p-4">
         <span className="font-bold">{team?.name ?? "チームなし"}</span>
-        <UserNameWithMenu
-          name={userProfile?.name ?? "???"}
-          isAdmin={userProfile?.isAdmin ?? false}
-        ></UserNameWithMenu>
+        <span className="flex items-center gap-3">
+          {/* 管理者は、管理画面の「デイリーレコード画面へ」と対になるリンクで戻れる */}
+          {userProfile?.isAdmin && (
+            <Link className="underline text-sm" href="/admin">
+              管理者画面へ
+            </Link>
+          )}
+          <UserNameWithMenu
+            name={userProfile?.name ?? "???"}
+            isAdmin={userProfile?.isAdmin ?? false}
+          ></UserNameWithMenu>
+        </span>
       </div>
       {event && (
         <div className="relative flex flex-col items-center px-4 pb-4 pt-8 space-y-5 bg-blue-300">
