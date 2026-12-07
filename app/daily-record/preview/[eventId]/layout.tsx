@@ -4,6 +4,7 @@ import { auth } from "@/features/helpers/auth";
 import { getTeam } from "@/features/team-page/team-service";
 import { Footter } from "@/features/ui/footter";
 import { ReactNode } from "react";
+import { notFound } from "next/navigation";
 
 export default async function Layout({
   children,
@@ -18,6 +19,11 @@ export default async function Layout({
   // midddlewareを通過してるのでsessionが存在するはず
   if (!session) {
     throw new Error("session is null");
+  }
+
+  // プレビューは管理者のための確認画面なので、管理者以外には見せない
+  if (!session.user.isAdmin) {
+    notFound();
   }
 
   // 現在のイベント取得(アクション含む)
