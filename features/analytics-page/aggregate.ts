@@ -1,4 +1,5 @@
 import { AnalyticsData } from "./types";
+import { calcStepPoints } from "../helpers/step-points";
 
 // 集計の単位。ユーザーごと、またはチームごと
 export type Unit = "user" | "team";
@@ -62,8 +63,8 @@ export type PointSeries = {
 };
 
 // 対象ごとの、日ごとのポイントと歩数。
-// ポイントはランキングと同じ計算（アクションのポイントの合計 + 歩数の合計 ÷ 1000 の切り捨て）。
-// 歩数は合計してから 1000 で割るため、その日に増えたポイントは「前日までの合計との差」で求める
+// ポイントはランキングと同じ計算（アクションのポイントの合計 + 歩数の合計から、イベントの設定で求めたポイント）。
+// 歩数は合計してからポイントにするため、その日に増えたポイントは「前日までの合計との差」で求める
 export function buildPointSeries(
   data: AnalyticsData,
   unit: Unit
@@ -71,6 +72,10 @@ export function buildPointSeries(
   const dayIndex = dayIndexMap(data);
   const length = data.days.length;
   const result = new Map<string, PointSeries>();
+  const stepPointRule = {
+    unit: data.event.stepUnit,
+    point: data.event.stepPoint,
+  };
 
   const get = (key: string) => {
     let series = result.get(key);
@@ -108,7 +113,7 @@ export function buildPointSeries(
     for (let i = 0; i < length; i++) {
       actionTotal += series.actionPoints[i];
       stepTotal += series.steps[i];
-      const total = actionTotal + Math.floor(stepTotal / 1000);
+      const total = actionTotal + calcStepPoints(stepTotal, stepPointRule);
       series.cumulative[i] = total;
       series.cumulativeSteps[i] = stepTotal;
       series.daily[i] = total - previous;

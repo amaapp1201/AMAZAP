@@ -7,6 +7,7 @@ import {
 } from "./schema";
 import { Event, PublishedEvent } from "../daily-record-page/types";
 import { requireAdmin } from "../helpers/require-admin";
+import { StepPointRule, toStepPointRule } from "../helpers/step-points";
 
 const EVENT_SQL = `
 id,
@@ -15,6 +16,8 @@ startAt,
 endAt,
 is_team_rank_visible,
 is_user_rank_visible,
+step_unit,
+step_point,
 event_categories (
   category_id,
   event_id,
@@ -49,6 +52,8 @@ startAt,
 endAt,
 is_team_rank_visible,
 is_user_rank_visible,
+step_unit,
+step_point,
 event_categories (
   category_id,
   event_id,
@@ -525,13 +530,26 @@ export async function copyEvent(eventId: number) {
     throw error;
   }
 
-  return createEvent({
+  const created = await createEvent({
     eventName: event.name,
     startAt: null,
     endAt: null,
     categoryIds: event.event_categories.map((category) => category.category_id),
     teamIds: event.event_teams.map((team) => team.team_id),
   });
+
+  // 歩数のポイントの設定も引き継ぐ
+  const { error: ruleError } = await supabase
+    .from("events")
+    .update({ step_unit: event.step_unit, step_point: event.step_point })
+    .eq("id", created.eventId);
+
+  if (ruleError) {
+    console.error("update error event step rule", ruleError);
+    throw ruleError;
+  }
+
+  return created;
 }
 
 // 削除の確認画面に出すため、イベントに紐づく記録の件数を返す
@@ -613,6 +631,62 @@ export async function deleteEvent(
 
   if (error) {
     console.error("delete error events", error);
+    throw error;
+  }
+}
+
+// イベントの、歩数のポイントの設定（何歩ごとに何ポイントか）を返す
+export async function getStepPointRule(
+  eventId: number
+): Promise<StepPointRule> {
+  await requireAdmin();
+
+  const supabase = await createAdminClient({ schema: "public" });
+
+  const { data, error } = await supabase
+    .from("events")
+    .select("step_unit, step_point")
+    .eq("id", eventId)
+    .maybeSingle();
+
+  if (error) {
+    console.error("query error event step rule", error);
+    throw error;
+  }
+
+  return toStepPointRule(data);
+}
+
+// イベントの、歩数のポイントの設定を変更する。
+// 歩数のポイントは表示のたびに歩数から計算しているので、変更すると、
+// そのイベントのこれまでの記録のポイントも新しい設定で計算し直される
+export async function updateStepPointRule({
+  eventId,
+  unit,
+  point,
+}: {
+  eventId: number;
+  unit: number;
+  point: number;
+}): Promise<{ failure: string } | void> {
+  await requireAdmin();
+
+  if (!Number.isInteger(unit) || unit < 1 || unit > 1000000) {
+    return { failure: "歩数は、1 以上の整数で入力してください" };
+  }
+  if (!Number.isInteger(point) || point < 0 || point > 10000) {
+    return { failure: "ポイントは、0 以上の整数で入力してください" };
+  }
+
+  const supabase = await createAdminClient({ schema: "public" });
+
+  const { error } = await supabase
+    .from("events")
+    .update({ step_unit: unit, step_point: point })
+    .eq("id", eventId);
+
+  if (error) {
+    console.error("update error event step rule", error);
     throw error;
   }
 }

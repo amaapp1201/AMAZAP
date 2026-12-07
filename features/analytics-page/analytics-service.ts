@@ -66,6 +66,8 @@ export async function getAnalyticsData(
       name,
       startAt,
       endAt,
+      step_unit,
+      step_point,
       event_categories (
         category_id,
         name_snapshot,
@@ -237,7 +239,12 @@ export async function getAnalyticsData(
   );
 
   return {
-    event: { id: event.id, name: event.name },
+    event: {
+      id: event.id,
+      name: event.name,
+      stepUnit: event.step_unit,
+      stepPoint: event.step_point,
+    },
     days: listDays(startDay, endDay),
     teams: event.event_teams
       .map((team) => ({

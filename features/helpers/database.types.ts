@@ -552,6 +552,8 @@ export type Database = {
       }
       events: {
         Row: {
+          step_point: number
+          step_unit: number
           created_at: string
           endAt: string | null
           id: number
@@ -562,6 +564,8 @@ export type Database = {
           status: Database["public"]["Enums"]["event_status_enum"]
         }
         Insert: {
+          step_point?: number
+          step_unit?: number
           created_at?: string
           endAt?: string | null
           id?: number
@@ -572,6 +576,8 @@ export type Database = {
           status?: Database["public"]["Enums"]["event_status_enum"]
         }
         Update: {
+          step_point?: number
+          step_unit?: number
           created_at?: string
           endAt?: string | null
           id?: number

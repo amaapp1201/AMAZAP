@@ -3,6 +3,9 @@ export type AnalyticsData = {
   event: {
     id: number;
     name: string;
+    // 歩数のポイントの決め方（stepUnit 歩ごとに stepPoint ポイント）
+    stepUnit: number;
+    stepPoint: number;
   };
   // 表示する日付（yyyy-MM-dd、日本時間）。イベントの開始日から、終了日と今日の早いほうまで
   days: string[];

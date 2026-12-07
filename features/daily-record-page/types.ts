@@ -5,6 +5,8 @@ export type Event = {
   endAt: string | null;
   is_team_rank_visible: boolean;
   is_user_rank_visible: boolean;
+  step_unit: number;
+  step_point: number;
   event_categories: {
     category_id: number;
     event_id: number;
@@ -37,6 +39,8 @@ export type PublishedEvent = {
   endAt: string | null;
   is_team_rank_visible: boolean;
   is_user_rank_visible: boolean;
+  step_unit: number;
+  step_point: number;
   event_categories: {
     category_id: number;
     event_id: number;

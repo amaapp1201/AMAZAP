@@ -15,6 +15,7 @@ import {
   recordIdAtom,
   enableActionAtom,
   exclusionPairsAtom,
+  stepPointRuleAtom,
   eventIdAtom,
   userIdAtom,
   isYesterdayAtom,
@@ -29,6 +30,10 @@ import {
 } from "@/features/helpers/utils";
 import { isWihtinEventRange } from "./get-recordable-range";
 import type { UpdateDailyRecordParams } from "./daily-record-service";
+import {
+  DEFAULT_STEP_POINT_RULE,
+  StepPointRule,
+} from "../helpers/step-points";
 
 export function DailyRecordHome({
   userId,
@@ -39,7 +44,10 @@ export function DailyRecordHome({
   preview = false,
   updateDailyRecord,
   exclusions = [],
+  stepPointRule = DEFAULT_STEP_POINT_RULE,
 }: {
+  // このイベントの、歩数のポイントの決め方
+  stepPointRule?: StepPointRule;
   // 同時に選べないアクションの組み合わせ
   exclusions?: [number, number][];
   userId: string;
@@ -102,6 +110,7 @@ export function DailyRecordHome({
   myStore.set(userIdAtom, userId);
   myStore.set(actionsAtom, actions);
   myStore.set(exclusionPairsAtom, exclusions);
+  myStore.set(stepPointRuleAtom, stepPointRule);
   myStore.set(todayStepsAtom, todayDailyRecord.today_step_summary);
   myStore.set(
     lastActionPointComulativeAtom,

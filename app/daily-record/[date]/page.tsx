@@ -13,6 +13,7 @@ import {
 import { auth } from "@/features/helpers/auth";
 import { getTeam } from "@/features/team-page/team-service";
 import { getActionExclusions } from "@/features/action-page/action-exclusion-service";
+import { toStepPointRule } from "@/features/helpers/step-points";
 import { isWihtinEventRange } from "@/features/daily-record-page/get-recordable-range";
 
 export default async function Page({
@@ -141,6 +142,7 @@ export default async function Page({
         // イベントを切り替えたときに、入力中の状態を持ち越さない
         key={currentEvent.id}
         exclusions={exclusions}
+        stepPointRule={toStepPointRule(currentEvent)}
         userId={session.user.id}
         currentEvent={{
           id: currentEvent.id,
